@@ -1,0 +1,99 @@
+2025-02-28 18:47:40,024 - WARNING - Not Found: /
+2025-02-28 18:47:40,454 - WARNING - Not Found: /favicon.ico
+2025-02-28 18:47:50,021 - WARNING - Not Found: /api/nmap/
+2025-02-28 18:47:57,522 - WARNING - Method Not Allowed (GET): /api/nmap/scan_vulnerability/
+2025-02-28 18:49:28,691 - ERROR - Internal Server Error: /api/nmap/scan_vulnerability/
+2025-02-28 18:50:24,121 - ERROR - Internal Server Error: /api/nmap/scan_vulnerability/
+2025-02-28 18:51:16,252 - INFO - /app/AaaSLabs/urls.py changed, reloading.
+2025-02-28 18:53:19,963 - INFO - /app/ZeroVuln/views.py changed, reloading.
+2025-02-28 18:53:26,235 - INFO - /app/ZeroVuln/urls.py changed, reloading.
+2025-02-28 18:53:30,110 - INFO - /app/ZeroVuln/urls.py changed, reloading.
+2025-02-28 18:54:01,290 - INFO - /app/Gobuster/urls.py changed, reloading.
+2025-02-28 18:54:22,440 - INFO - /app/Gobuster/views.py changed, reloading.
+2025-02-28 18:55:54,696 - WARNING - Not Found: /api/nmap/scan_vulnerability/
+2025-02-28 18:55:59,457 - WARNING - Not Found: /api/
+2025-02-28 18:56:06,712 - WARNING - Not Found: /api/gobuster/
+2025-02-28 18:56:27,650 - INFO - /app/Gobuster/urls.py changed, reloading.
+2025-02-28 18:56:30,305 - WARNING - Not Found: /api/gobuster/
+2025-02-28 18:56:45,256 - ERROR - Internal Server Error: /api/gobuster/scan/
+2025-02-28 19:27:45,396 - ERROR - Internal Server Error: /api/gobuster/scan/
+2025-03-04 14:23:32,265 - ERROR - Internal Server Error: /api/gobuster/scan/
+2025-03-04 14:38:50,287 - INFO - /app/Gobuster/views.py changed, reloading.
+2025-03-04 14:39:09,644 - INFO - Starting vulnerability scan for https://prostructengineering.com/
+2025-03-04 14:39:09,648 - INFO - Running Gobuster for https://prostructengineering.com/
+2025-03-04 14:39:09,746 - ERROR - Gobuster scan failed: Error: error on parsing arguments: wordlist file "/usr/share/wordlists/dirbuster/directory-list-2.3-small.txt" does not exist: stat /usr/share/wordlists/dirbuster/directory-list-2.3-small.txt: no such file or directory
+
+2025-03-04 14:39:09,747 - INFO - Vulnerability scan completed successfully
+2025-03-04 14:40:48,206 - INFO - /app/Gobuster/views.py changed, reloading.
+2025-03-04 14:40:57,311 - INFO - Starting vulnerability scan for https://prostructengineering.com/
+2025-03-04 14:40:57,313 - INFO - Running Gobuster for https://prostructengineering.com/
+2025-03-04 14:42:33,314 - INFO - Vulnerability scan completed successfully
+2025-03-04 14:43:59,781 - INFO - Starting vulnerability scan for https://prostructengineering.com/
+2025-03-04 14:43:59,781 - INFO - Running Gobuster for https://prostructengineering.com/
+2025-03-04 14:45:32,792 - INFO - Running Nikto scan
+2025-03-04 14:45:32,795 - INFO - Running Nikto scan on https://prostructengineering.com/
+2025-03-04 14:45:33,433 - WARNING - Nikto returned non-JSON output
+2025-03-04 14:45:33,434 - INFO - Running Nmap scan
+2025-03-04 14:47:41,015 - INFO - Running WPScan
+2025-03-04 14:47:50,656 - INFO - Vulnerability scan completed successfully
+2025-03-04 15:13:11,074 - INFO - /app/Gobuster/views.py changed, reloading.
+2025-03-04 15:13:14,400 - INFO - /app/Gobuster/views.py changed, reloading.
+2025-03-04 15:13:26,024 - INFO - Starting vulnerability scan for https://prostructengineering.com/
+2025-03-04 15:13:26,027 - INFO - Running Gobuster for https://prostructengineering.com/
+2025-03-04 15:14:59,325 - INFO - Running Nikto scan
+2025-03-04 15:14:59,325 - INFO - Running Nikto scan on https://prostructengineering.com/
+2025-03-04 15:14:59,678 - WARNING - Failed to read Nikto output: Expecting value: line 1 column 1 (char 0)
+2025-03-04 15:14:59,679 - INFO - Running Nmap scan
+2025-03-04 15:18:17,595 - INFO - Running WPScan
+2025-03-04 15:19:13,523 - INFO - Vulnerability scan completed successfully
+2025-03-04 15:46:09,652 - INFO - Starting vulnerability scan for https://tbbox.me/
+2025-03-04 15:46:09,659 - INFO - Running Gobuster for https://tbbox.me/
+2025-03-04 15:46:10,684 - ERROR - Gobuster scan failed: Error: the server returns a status code that matches the provided options for non existing urls. https://tbbox.me/4f72e603-5bf1-4fbf-af1b-967d5e0c6d4d => 200 (Length: 5198). To continue please exclude the status code or the length
+
+2025-03-04 15:46:10,686 - INFO - Running Nikto scan
+2025-03-04 15:46:10,687 - INFO - Running Nikto scan on https://tbbox.me/
+2025-03-04 15:46:11,076 - WARNING - Failed to read Nikto output: Expecting value: line 1 column 1 (char 0)
+2025-03-04 15:46:11,076 - INFO - Running Nmap scan
+2025-03-04 15:46:34,075 - INFO - Vulnerability scan completed successfully
+2026-04-06 10:25:08,190 - WARNING - Not Found: /
+2026-04-06 10:25:08,283 - WARNING - Not Found: /favicon.ico
+2026-04-06 10:26:25,098 - WARNING - Not Found: /api/gobuster/
+2026-04-06 10:26:48,920 - ERROR - Vulnerability scan failed: Expecting value: line 1 column 1 (char 0)
+2026-04-06 10:26:48,922 - ERROR - Internal Server Error: /api/gobuster/scan/
+2026-04-06 10:26:57,657 - ERROR - Vulnerability scan failed: Expecting value: line 1 column 1 (char 0)
+2026-04-06 10:26:57,658 - ERROR - Internal Server Error: /api/gobuster/scan/
+2026-04-06 10:27:55,262 - INFO - Starting vulnerability scan for http://example.com
+2026-04-06 10:27:55,263 - INFO - Running Gobuster for http://example.com
+2026-04-06 10:28:13,815 - INFO - Running Nikto scan
+2026-04-06 10:28:13,816 - INFO - Running Nikto scan on http://example.com
+2026-04-06 10:28:13,966 - WARNING - Failed to read Nikto output: Expecting value: line 1 column 1 (char 0)
+2026-04-06 10:28:13,967 - INFO - Running Nmap scan
+2026-04-06 10:31:22,931 - INFO - Vulnerability scan completed successfully
+2026-04-21 10:40:39,969 - INFO - Starting vulnerability scan for https://dsa-visualizer-amber.vercel.app/
+2026-04-21 10:40:39,974 - INFO - Running Gobuster for https://dsa-visualizer-amber.vercel.app/
+2026-04-21 10:41:05,159 - INFO - Running Nmap scan
+2026-04-21 10:43:47,377 - INFO - Vulnerability scan completed successfully
+2026-04-21 10:48:48,916 - INFO - Starting vulnerability scan for https://dsa-visualizer-amber.vercel.app/
+2026-04-21 10:48:48,916 - INFO - Running Gobuster for https://dsa-visualizer-amber.vercel.app/
+2026-04-21 10:48:52,147 - ERROR - Gobuster scan failed: 2026/04/21 10:48:52 the server returns a status code that matches the provided options for non existing urls. https://dsa-visualizer-amber.vercel.app/7f8dff21-2aa2-46ef-be70-6e6687b93770 => 403 (Length: 33879). Please exclude the response length or the status code or set the wildcard option.. To continue please exclude the status code or the length
+
+2026-04-21 10:48:52,148 - INFO - Running Nmap scan
+2026-04-21 10:51:34,002 - INFO - Vulnerability scan completed successfully
+2026-05-14 10:30:00,167 - INFO - Starting vulnerability scan for https://dsa-visualizer-amber.vercel.app/
+2026-05-14 10:30:00,176 - INFO - Running Gobuster for https://dsa-visualizer-amber.vercel.app/
+2026-05-14 10:30:17,118 - INFO - Running Nmap scan
+2026-05-14 10:33:00,741 - INFO - Vulnerability scan completed successfully
+2026-05-14 10:40:04,440 - INFO - Starting vulnerability scan for https://dsa-visualizer-amber.vercel.app/
+2026-05-14 10:40:04,441 - INFO - Running Gobuster for https://dsa-visualizer-amber.vercel.app/
+2026-05-14 10:40:04,811 - ERROR - Gobuster scan failed: 2026/05/14 10:40:04 the server returns a status code that matches the provided options for non existing urls. https://dsa-visualizer-amber.vercel.app/e5431a4a-ba12-4510-9297-5b2aad69d2eb => 403 (Length: 33827). Please exclude the response length or the status code or set the wildcard option.. To continue please exclude the status code or the length
+
+2026-05-14 10:40:04,812 - INFO - Running Nmap scan
+2026-05-14 10:42:46,992 - INFO - Vulnerability scan completed successfully
+2026-05-14 12:30:00,143 - INFO - Starting vulnerability scan for https://dsa-visualizer-amber.vercel.app/
+2026-05-14 12:30:00,147 - INFO - Running Gobuster for https://dsa-visualizer-amber.vercel.app/
+2026-05-14 12:30:12,067 - INFO - Running Nmap scan
+2026-05-14 12:32:57,307 - INFO - Vulnerability scan completed successfully
+2026-05-15 06:30:00,242 - INFO - Starting vulnerability scan for https://dsa-visualizer-amber.vercel.app/
+2026-05-15 06:30:00,249 - INFO - Running Gobuster for https://dsa-visualizer-amber.vercel.app/
+2026-05-15 06:31:09,564 - INFO - Running Nmap scan
+2026-05-15 06:33:56,821 - INFO - Vulnerability scan completed successfully
