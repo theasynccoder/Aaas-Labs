@@ -1,11 +1,13 @@
 const Workflow = require("../models/Workflow");
-const fs = require("fs");
-const path = require("path");
 const {
   executeWorkflow,
   rescheduleAllWorkflows,
   getSchedulerStatus,
 } = require("../services/workflowExecutionService");
+const {
+  downloadLatestWorkflowReport,
+  previewWorkflowReport,
+} = require("./workflowReportController");
 
 exports.getAllWorkflows = async (req, res) => {
   try {
@@ -140,43 +142,8 @@ exports.runWorkflowNow = async (req, res) => {
   }
 };
 
-exports.downloadLatestWorkflowReport = async (req, res) => {
-  try {
-    const workflow = await Workflow.findOne({
-      id: req.params.id,
-      ownerId: req.user.id,
-    }).lean();
-
-    if (!workflow) {
-      return res.status(404).json({ error: "Workflow not found" });
-    }
-
-    if (!workflow.lastReportPdfPath) {
-      return res.status(404).json({
-        error:
-          "No PDF report found for this workflow yet. Run the workflow once to generate it.",
-      });
-    }
-
-    const safeRelativePath = workflow.lastReportPdfPath.replace(/^\/+/, "");
-    const absolutePath = path.resolve(process.cwd(), safeRelativePath);
-
-    if (!absolutePath.startsWith(path.resolve(process.cwd(), "reports"))) {
-      return res.status(400).json({ error: "Invalid report file path" });
-    }
-
-    if (!fs.existsSync(absolutePath)) {
-      return res.status(404).json({
-        error: "Report file is missing on server. Run the workflow again.",
-      });
-    }
-
-    return res.download(absolutePath, `${workflow.name}-report.pdf`);
-  } catch (error) {
-    console.error(`Error downloading report for workflow ${req.params.id}:`, error);
-    return res.status(500).json({ error: "Failed to download workflow report" });
-  }
-};
+exports.downloadLatestWorkflowReport = downloadLatestWorkflowReport;
+exports.previewWorkflowReport = previewWorkflowReport;
 
 exports.getSchedulerStatus = async (req, res) => {
   try {

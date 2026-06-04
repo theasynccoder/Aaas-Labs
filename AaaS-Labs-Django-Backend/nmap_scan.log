@@ -97,3 +97,187 @@
 2026-05-15 06:30:00,249 - INFO - Running Gobuster for https://dsa-visualizer-amber.vercel.app/
 2026-05-15 06:31:09,564 - INFO - Running Nmap scan
 2026-05-15 06:33:56,821 - INFO - Vulnerability scan completed successfully
+2026-06-03 21:14:14,699 - INFO - Starting vulnerability scan for https://dsa-visualizer-black.vercel.app/
+2026-06-03 21:14:14,731 - INFO - Running Gobuster for https://dsa-visualizer-black.vercel.app/
+2026-06-03 21:14:57,924 - INFO - Running Nikto scan
+2026-06-03 21:14:57,924 - INFO - Running Nikto scan on https://dsa-visualizer-black.vercel.app/
+2026-06-03 21:14:58,148 - WARNING - Failed to read Nikto output: Expecting value: line 1 column 1 (char 0)
+2026-06-03 21:14:58,149 - INFO - Running Nmap scan
+2026-06-03 21:16:32,702 - INFO - Vulnerability scan completed successfully
+2026-06-03 21:20:20,699 - WARNING - Not Found: /
+2026-06-03 21:20:20,958 - WARNING - Not Found: /favicon.ico
+2026-06-03 21:21:03,932 - WARNING - Not Found: /api/gobuster/
+2026-06-03 21:21:40,011 - WARNING - Not Found: /api/nmap/
+2026-06-03 21:22:15,438 - WARNING - Not Found: /amin
+2026-06-03 21:22:32,806 - ERROR - Internal Server Error: /admin/login/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/django/db/backends/utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/backends/sqlite3/base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: auth_user
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/utils/decorators.py", line 48, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/decorators/cache.py", line 80, in _view_wrapper
+    response = view_func(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/contrib/admin/sites.py", line 449, in login
+    return LoginView.as_view(**defaults)(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/generic/base.py", line 105, in view
+    return self.dispatch(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/utils/decorators.py", line 48, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/utils/decorators.py", line 48, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/decorators/debug.py", line 143, in sensitive_post_parameters_wrapper
+    return view(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/utils/decorators.py", line 48, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/utils/decorators.py", line 192, in _view_wrapper
+    result = _process_exception(request, e)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/utils/decorators.py", line 190, in _view_wrapper
+    response = view_func(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/utils/decorators.py", line 48, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/decorators/cache.py", line 80, in _view_wrapper
+    response = view_func(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/contrib/auth/views.py", line 89, in dispatch
+    return super().dispatch(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/generic/base.py", line 144, in dispatch
+    return handler(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/generic/edit.py", line 150, in post
+    if form.is_valid():
+       ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/forms/forms.py", line 206, in is_valid
+    return self.is_bound and not self.errors
+                                 ^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/forms/forms.py", line 201, in errors
+    self.full_clean()
+  File "/usr/local/lib/python3.11/site-packages/django/forms/forms.py", line 338, in full_clean
+    self._clean_form()
+  File "/usr/local/lib/python3.11/site-packages/django/forms/forms.py", line 354, in _clean_form
+    cleaned_data = self.clean()
+                   ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/decorators/debug.py", line 75, in sensitive_variables_wrapper
+    return func(*func_args, **func_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/contrib/auth/forms.py", line 366, in clean
+    self.user_cache = authenticate(
+                      ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/decorators/debug.py", line 75, in sensitive_variables_wrapper
+    return func(*func_args, **func_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/contrib/auth/__init__.py", line 114, in authenticate
+    user = backend.authenticate(request, **credentials)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/contrib/auth/backends.py", line 65, in authenticate
+    user = UserModel._default_manager.get_by_natural_key(username)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/contrib/auth/base_user.py", line 37, in get_by_natural_key
+    return self.get(**{self.model.USERNAME_FIELD: username})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/models/query.py", line 631, in get
+    num = len(clone)
+          ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/models/query.py", line 368, in __len__
+    self._fetch_all()
+  File "/usr/local/lib/python3.11/site-packages/django/db/models/query.py", line 1954, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/models/query.py", line 93, in __iter__
+    results = compiler.execute_sql(
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/models/sql/compiler.py", line 1623, in execute_sql
+    cursor.execute(sql, params)
+  File "/usr/local/lib/python3.11/site-packages/django/db/backends/utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/backends/utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/backends/utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/backends/utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "/usr/local/lib/python3.11/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/usr/local/lib/python3.11/site-packages/django/db/backends/utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/db/backends/sqlite3/base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: no such table: auth_user
+2026-06-03 21:23:06,946 - WARNING - Not Found: /api/gobuster/
+2026-06-03 21:23:39,585 - WARNING - Method Not Allowed (GET): /api/gobuster/scan/
+2026-06-03 21:23:41,727 - WARNING - Method Not Allowed (GET): /api/gobuster/scan/
+2026-06-03 21:23:56,679 - INFO - Starting vulnerability scan for https://dsa-visualizer-black.vercel.app/
+2026-06-03 21:23:56,680 - INFO - Running Gobuster for https://dsa-visualizer-black.vercel.app/
+2026-06-03 21:23:57,002 - ERROR - Gobuster scan failed: 2026/06/03 21:23:57 the server returns a status code that matches the provided options for non existing urls. https://dsa-visualizer-black.vercel.app/0dc2babf-722e-4510-85f4-f50a1decc1c9 => 403 (Length: 33826). Please exclude the response length or the status code or set the wildcard option.. To continue please exclude the status code or the length
+
+2026-06-03 21:23:57,003 - INFO - Vulnerability scan completed successfully
+2026-06-03 21:29:25,787 - INFO - /app/Gobuster/views.py changed, reloading.
+2026-06-03 21:30:15,331 - INFO - /app/Gobuster/scanner_tools.py changed, reloading.
+2026-06-04 03:16:52,509 - INFO - Starting vulnerability scan for https://dsa-visualizer-black.vercel.app/
+2026-06-04 03:16:53,527 - INFO - Wildcard detected for https://dsa-visualizer-black.vercel.app/: status=404 length=79
+2026-06-04 03:16:53,530 - INFO - Starting Gobuster...
+2026-06-04 03:16:53,604 - ERROR - Gobuster failed after 0.1s: [WinError 2] The system cannot find the file specified
+2026-06-04 03:16:53,609 - WARNING - Gobuster unreliable for https://dsa-visualizer-black.vercel.app/: Directory enumeration not reliable due to wildcard responses
+2026-06-04 03:16:53,613 - INFO - Starting Nikto...
+2026-06-04 03:16:53,653 - ERROR - Nikto failed after 0.0s: [WinError 2] The system cannot find the file specified
+2026-06-04 03:16:53,656 - INFO - Starting Nmap...
+2026-06-04 03:18:43,192 - INFO - Completed Nmap in 109.5s
+2026-06-04 03:18:43,419 - INFO - Skipped SQLMap: no forms or query parameters detected on target
+2026-06-04 03:18:43,839 - INFO - Skipped WPScan: target does not appear to be a WordPress site
+2026-06-04 03:18:43,839 - INFO - Vulnerability scan completed for https://dsa-visualizer-black.vercel.app/ (2 structured findings, tools: gobuster=unreliable, nikto=completed_no_findings, nmap=completed, sqlmap=skipped, wpscan=skipped)
+2026-06-04 12:47:13,701 - INFO - Starting vulnerability scan for https://dsa-visualizer-black.vercel.app/
+2026-06-04 12:47:14,295 - INFO - Wildcard detected for https://dsa-visualizer-black.vercel.app/: status=404 length=79
+2026-06-04 12:47:14,297 - INFO - Starting Gobuster...
+2026-06-04 12:47:14,329 - ERROR - Gobuster failed after 0.0s: [WinError 2] The system cannot find the file specified
+2026-06-04 12:47:14,332 - WARNING - Gobuster unreliable for https://dsa-visualizer-black.vercel.app/: Directory enumeration not reliable due to wildcard responses
+2026-06-04 12:47:14,333 - INFO - Starting Nikto...
+2026-06-04 12:47:14,351 - ERROR - Nikto failed after 0.0s: [WinError 2] The system cannot find the file specified
+2026-06-04 12:47:14,352 - INFO - Starting Nmap...
+2026-06-04 12:49:02,938 - INFO - Completed Nmap in 108.6s
+2026-06-04 12:49:03,489 - INFO - Skipped SQLMap: no forms or query parameters detected on target
+2026-06-04 12:49:04,006 - INFO - Skipped WPScan: target does not appear to be a WordPress site
+2026-06-04 12:49:04,007 - INFO - Vulnerability scan completed for https://dsa-visualizer-black.vercel.app/ (2 structured findings, tools: gobuster=unreliable, nikto=completed_no_findings, nmap=completed, sqlmap=skipped, wpscan=skipped)
+2026-06-04 13:05:27,442 - INFO - Starting vulnerability scan for https://dsa-visualizer-black.vercel.app/
+2026-06-04 13:05:27,988 - INFO - Wildcard detected for https://dsa-visualizer-black.vercel.app/: status=404 length=79
+2026-06-04 13:05:27,989 - INFO - Starting Gobuster...
+2026-06-04 13:05:28,016 - ERROR - Gobuster failed after 0.0s: [WinError 2] The system cannot find the file specified
+2026-06-04 13:05:28,017 - WARNING - Gobuster unreliable for https://dsa-visualizer-black.vercel.app/: Directory enumeration not reliable due to wildcard responses
+2026-06-04 13:05:28,017 - INFO - Starting Nmap...
+2026-06-04 13:07:03,354 - INFO - Completed Nmap in 95.3s
+2026-06-04 13:07:03,726 - INFO - Skipped SQLMap: no forms or query parameters detected on target
+2026-06-04 13:07:04,224 - INFO - Skipped WPScan: target does not appear to be a WordPress site
+2026-06-04 13:07:04,225 - INFO - Vulnerability scan completed for https://dsa-visualizer-black.vercel.app/ (2 structured findings, tools: gobuster=unreliable, nmap=completed, sqlmap=skipped, wpscan=skipped)

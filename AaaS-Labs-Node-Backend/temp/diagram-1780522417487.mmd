@@ -1,0 +1,7 @@
+flowchart TD
+A[Manual Run Triggered] --> B[Domain Scanner Started]
+B --> C{Scanner Completed?}
+C -->|No| D[Fallback Report Generated]
+C -->|Yes| E[Use Scanner Results]
+D --> F[Generate PDF]
+E --> F[Generate PDF]

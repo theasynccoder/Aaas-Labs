@@ -17,6 +17,8 @@ const workflowSchema = new mongoose.Schema(
     lastRunMessage: { type: String, default: "Not executed yet" },
     lastRunPayload: { type: Schema.Types.Mixed, default: null },
     lastReportPdfPath: { type: String, default: null },
+    lastReportPdfAbsolutePath: { type: String, default: null },
+    lastReportId: { type: String, default: null },
   },
   {
     versionKey: false,

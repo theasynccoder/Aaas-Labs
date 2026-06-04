@@ -164,6 +164,15 @@ curl -X POST http://localhost:8000/api/gobuster/scan/ \
     }'
 ```
 
+### 6. Run Database Migrations (if running locally)
+```sh
+python manage.py migrate
+```
+
+### 7. Start Django Manually (Local Development Only)
+```sh
+python manage.py runserver 0.0.0.0:8000
+```
 
 ## Logs & Stopping Services
 

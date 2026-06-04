@@ -49,7 +49,7 @@ const NodeConfigDialog = ({
   const [enumerateUsers, setEnumerateUsers] = useState(initialData?.enumerateUsers || false);
   const [recipientEmail, setRecipientEmail] = useState(initialData?.recipientEmail || "");
   const [subject, setSubject] = useState(initialData?.subject || "Scan Report");
-  const [reportAttachment, setReportAttachment] = useState(initialData?.reportAttachment || false);
+  const [reportAttachment, setReportAttachment] = useState(initialData?.reportAttachment !== false); // Default to true
   const [repositoryName, setRepositoryName] = useState(initialData?.repositoryName || "");
   const [issueTitlePrefix, setIssueTitlePrefix] = useState(initialData?.issueTitlePrefix || "[Security]");
   const [severityFilter, setSeverityFilter] = useState(initialData?.severityFilter || "Medium");
@@ -76,7 +76,7 @@ const NodeConfigDialog = ({
     setEnumerateUsers(initialData?.enumerateUsers || false);
     setRecipientEmail(initialData?.recipientEmail || "");
     setSubject(initialData?.subject || "Scan Report");
-    setReportAttachment(initialData?.reportAttachment || false);
+    setReportAttachment(initialData?.reportAttachment !== false); // Default to true
     setRepositoryName(initialData?.repositoryName || "");
     setIssueTitlePrefix(initialData?.issueTitlePrefix || "[Security]");
     setSeverityFilter(initialData?.severityFilter || "Medium");
@@ -327,16 +327,16 @@ const NodeConfigDialog = ({
                 placeholder="Security scan report"
               />
             </div>
-            <div className="space-y-2">
-              <Label className="flex items-center justify-between" htmlFor="reportAttachment">
-                <span>Report Attachment</span>
-                <input
-                  id="reportAttachment"
-                  type="checkbox"
-                  checked={reportAttachment}
-                  onChange={(e) => setReportAttachment(e.target.checked)}
-                  className="h-4 w-4 rounded border border-[var(--cyber-border)] bg-[var(--cyber-surface)]"
-                />
+            <div className="flex items-center space-x-3">
+              <input
+                id="reportAttachment"
+                type="checkbox"
+                checked={reportAttachment}
+                onChange={(e) => setReportAttachment(e.target.checked)}
+                className="h-4 w-4 rounded border border-[var(--cyber-border)] bg-[var(--cyber-surface)] cursor-pointer"
+              />
+              <Label htmlFor="reportAttachment" className="cursor-pointer font-medium">
+                Attach PDF Report to Email
               </Label>
             </div>
           </>

@@ -102,7 +102,9 @@ export const workflowApi = {
     }
   },
 
-  downloadLatestReportPdf: async (id: string): Promise<Blob> => {
+  downloadLatestReportPdf: async (
+    id: string
+  ): Promise<{ blob: Blob; fileName: string; reportId: string | null }> => {
     try {
       const response = await fetch(`${API_URL}/${id}/report/pdf`, {
         method: "GET",
@@ -114,10 +116,26 @@ export const workflowApi = {
         throw new Error(body.error || "Failed to download workflow report");
       }
 
-      return await response.blob();
+      const blob = await response.blob();
+      const reportId = response.headers.get("X-Report-Id");
+      const reportPath = response.headers.get("X-Report-Path");
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const fileNameMatch = disposition.match(/filename="?([^";\n]+)"?/i);
+      const fileName =
+        fileNameMatch?.[1] ||
+        (reportPath ? reportPath.split(/[/\\]/).pop() : null) ||
+        `workflow-${id}-report.pdf`;
+
+      console.log("[Report] Dashboard download — server PDF path:", reportPath);
+      console.log("[Report] Dashboard download — report ID:", reportId);
+
+      return { blob, fileName, reportId };
     } catch (error) {
       console.error(`Error downloading report for workflow ${id}:`, error);
       throw error;
     }
   },
+
+  /** Opens the stored workflow PDF inline (preview) — same file as download/email. */
+  getReportPreviewUrl: (id: string): string => `${API_URL}/${id}/report/pdf/preview`,
 };

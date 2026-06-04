@@ -254,6 +254,10 @@ async function tryLoadingFlowchart(backendUrl: string, workflow: any, type: 'sum
   return null;
 }
 
+/**
+ * @deprecated Client-side PDF generation. Dashboard download uses the backend
+ * stored PDF via GET /api/workflows/:id/report/pdf (single source of truth).
+ */
 export async function generateEnterpriseReport(data: ReportData): Promise<void> {
   const { workflow, nodes, scanType, targetUrl } = data;
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });

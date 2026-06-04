@@ -1,0 +1,115 @@
+// Render failed: Command failed: npx mmdc -i "E:\VI SEM\NPS\Aaas Lab\AAAS\AaaS-Labs-Node-Backend\temp\diagram-1780520499431.mmd" -o "E:\VI SEM\NPS\Aaas Lab\AAAS\AaaS-Labs-Node-Backend\reports\flowchart\Ai_News_Scrapper\technical_flowchart.svg" -c "E:\VI SEM\NPS\Aaas Lab\AAAS\AaaS-Labs-Node-Backend\src\lib\mermaid.config.json" -t neutral -b "#f8f9fa" -s 2
+
+Error: Lexical error on line 11. Unrecognized text.
+...Y=${OPENAI_API_KEY"}}K -- .env not in .
+-----------------------^
+Parser.parseError (https://mermaid-cli-intercept.invalid/E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/mermaid/dist/chunks/mermaid.esm/flowDiagram-ZXTF6DY4.mjs:1453:21)
+    at #evaluate (file:///E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/puppeteer-core/lib/esm/puppeteer/cdp/ExecutionContext.js:388:19)
+    at async ExecutionContext.evaluate (file:///E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/puppeteer-core/lib/esm/puppeteer/cdp/ExecutionContext.js:275:16)
+    at async IsolatedWorld.evaluate (file:///E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/puppeteer-core/lib/esm/puppeteer/cdp/IsolatedWorld.js:97:16)
+    at async CdpJSHandle.evaluate (file:///E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/puppeteer-core/lib/esm/puppeteer/api/JSHandle.js:146:20)
+    at async CdpElementHandle.evaluate (file:///E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/puppeteer-core/lib/esm/puppeteer/api/ElementHandle.js:340:20)
+    at async CdpElementHandle.$eval (file:///E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/puppeteer-core/lib/esm/puppeteer/api/ElementHandle.js:494:24)
+    at async CdpFrame.$eval (file:///E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/puppeteer-core/lib/esm/puppeteer/api/Frame.js:450:20)
+    at async CdpPage.$eval (file:///E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/puppeteer-core/lib/esm/puppeteer/api/Page.js:450:20)
+    at async renderMermaid (file:///E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/@mermaid-js/mermaid-cli/src/index.js:328:22)
+    at fromText (https://mermaid-cli-intercept.invalid/E:/VI%20SEM/NPS/Aaas%20Lab/AAAS/AaaS-Labs-Node-Backend/node_modules/mermaid/dist/mermaid.esm.mjs:1190:17)
+
+
+// Timestamp: 2026-06-03T21:01:42.839Z
+
+// ========== ORIGINAL ==========
+flowchart TD
+    A["Source Code Analysis"] --> B("Static Analysis Tools")
+B --> C{"Flake8, MyPy, Black"}
+C --> D["Dependency Analysis"]
+D --> E["Vulnerable Dependency Check"]
+E --> F{"requestsgt=2.27.1"}
+F -- Vulnerable --> G["Update requests to 2.28.2"]
+F -- Not Vulnerable --> H["Dependency Check Complete"]
+A --> I["Configuration Analysis"]
+I --> J("docker-compose.yml Analysis")
+J --> K{"OPENAI_API_KEY=${OPENAI_API_KEY"}}
+K -- .env not in .gitignore --> L["Exposed API Key Risk"]
+L --> M["Remediate: Add .env to .gitignore"]
+K -- .env in .gitignore --> N["API Key Management Secure"]
+A --> O["Code Logic Analysis"]
+O --> P("cli.py Analysis")
+P --> Q{"Command Injection Risk"}
+Q -- Input not sanitized --> R["Review process_command sanitization"]
+Q -- Input sanitized --> S["Command Execution Safe"]
+O --> T("Streamlit App Analysis")
+T --> U{"API Endpoint Exposure?"}
+U -- Yes --> V["Rate Limiting Needed"]
+V --> W["Implement Rate Limiting"]
+U -- No --> X["No API Endpoints"]
+A --> Y["CI slash CD Pipeline Analysis"]
+Y --> Z("Pip Version Check")
+Z --> AA{"Pip Outdated?"}
+AA -- Yes --> BB["Update Pip"]
+AA -- No --> CC["Pip Version Current"]
+A --> DD["Logging Analysis"]
+DD --> EE("Log Configuration")
+EE --> FF{"Sensitive Info in Logs?"}
+FF -- Yes --> GG["Review Logging Levels"]
+FF -- No --> HH["Logging Secure"]
+G --> H
+M --> N
+R --> S
+W --> X
+BB --> CC
+GG --> HH
+H --> ZZZ["Security Workflow Complete"]
+N --> ZZZ
+S --> ZZZ
+X --> ZZZ
+CC --> ZZZ
+HH --> ZZZ;
+
+// ========== SANITIZED ==========
+flowchart TD
+    A["Source Code Analysis"] --> B("Static Analysis Tools")
+B --> C{"Flake8, MyPy, Black"}
+C --> D["Dependency Analysis"]
+D --> E["Vulnerable Dependency Check"]
+E --> F{"requestsgt=2.27.1"}
+F -- Vulnerable --> G["Update requests to 2.28.2"]
+F -- Not Vulnerable --> H["Dependency Check Complete"]
+A --> I["Configuration Analysis"]
+I --> J("docker-compose.yml Analysis")
+J --> K{"OPENAI_API_KEY=${OPENAI_API_KEY"}}
+K -- .env not in .gitignore --> L["Exposed API Key Risk"]
+L --> M["Remediate: Add .env to .gitignore"]
+K -- .env in .gitignore --> N["API Key Management Secure"]
+A --> O["Code Logic Analysis"]
+O --> P("cli.py Analysis")
+P --> Q{"Command Injection Risk"}
+Q -- Input not sanitized --> R["Review process_command sanitization"]
+Q -- Input sanitized --> S["Command Execution Safe"]
+O --> T("Streamlit App Analysis")
+T --> U{"API Endpoint Exposure?"}
+U -- Yes --> V["Rate Limiting Needed"]
+V --> W["Implement Rate Limiting"]
+U -- No --> X["No API Endpoints"]
+A --> Y["CI slash CD Pipeline Analysis"]
+Y --> Z("Pip Version Check")
+Z --> AA{"Pip Outdated?"}
+AA -- Yes --> BB["Update Pip"]
+AA -- No --> CC["Pip Version Current"]
+A --> DD["Logging Analysis"]
+DD --> EE("Log Configuration")
+EE --> FF{"Sensitive Info in Logs?"}
+FF -- Yes --> GG["Review Logging Levels"]
+FF -- No --> HH["Logging Secure"]
+G --> H
+M --> N
+R --> S
+W --> X
+BB --> CC
+GG --> HH
+H --> ZZZ["Security Workflow Complete"]
+N --> ZZZ
+S --> ZZZ
+X --> ZZZ
+CC --> ZZZ
+HH --> ZZZ;

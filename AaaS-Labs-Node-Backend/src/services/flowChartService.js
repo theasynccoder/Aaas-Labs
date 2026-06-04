@@ -1,5 +1,5 @@
 const axios = require("axios");
-const { cleanMermaid, escapeMermaidLabel, renderAndSaveMermaid } = require("../lib/mermaidRenderer");
+const { sanitizeMermaid, escapeMermaidLabel, renderAndSaveMermaid } = require("../lib/mermaidRenderer");
 const path = require("path");
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -7,8 +7,7 @@ const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 const extractMermaid = (rawText = "") => {
-  const cleaned = cleanMermaid(rawText);
-  // Escape special characters in all node labels
+  const cleaned = sanitizeMermaid(rawText, { label: "ai-extract", log: true });
   return escapeSpecialCharactersInMermaid(cleaned);
 };
 
@@ -31,26 +30,25 @@ const createFallbackMermaid = (text = "", type = "summary") => {
   const label = text && text.length > 60 ? `${text.slice(0, 57)}...` : text;
   const escapedLabel = escapeMermaidLabel(label);
 
-  if (type === "technical") {
-    return cleanMermaid(`flowchart TD
-      A["Trigger: ${escapedLabel || "Scan"}"] --> B["1. GitHub Auth"]
-      B --> C["2. Repo Clone"]
-      C --> D["3. Static Analysis"]
-      D --> E{"4. Issues Found?"}
-      E -- Yes --> F["5. Generate Findings"]
-      E -- No --> G["5. Mark as Clean"]
-      F --> H["6. Finalize Report"]
-      G --> H`);
-  }
+  const body =
+    type === "technical"
+      ? `A["Trigger: ${escapedLabel || "Scan"}"] --> B["1. GitHub Auth"]
+B --> C["2. Repo Clone"]
+C --> D["3. Static Analysis"]
+D --> E{"4. Issues Found?"}
+E -- Yes --> F["5. Generate Findings"]
+E -- No --> G["5. Mark as Clean"]
+F --> H["6. Finalize Report"]
+G --> H`
+      : `A["User Request"] --> B["1. Analyze Project"]
+B --> C["2. Security Scan"]
+C --> D{"3. Review Findings"}
+D -- Alert --> E["4. Recommendation"]
+D -- Pass --> F["4. Secure State"]
+E --> G["5. PDF Report"]
+F --> G`;
 
-  return cleanMermaid(`flowchart TD
-    A["User Request"] --> B["1. Analyze Project"]
-    B --> C["2. Security Scan"]
-    C --> D{"3. Review Findings"}
-    D -- Alert --> E["4. Recommendation"]
-    D -- Pass --> F["4. Secure State"]
-    E --> G["5. PDF Report"]
-    F --> G`);
+  return sanitizeMermaid(body, { label: `fallback-${type}`, log: false });
 };
 
 const callGeminiForMermaid = async (prompt) => {
@@ -152,13 +150,9 @@ exports.renderAndSaveFlowcharts = async (analysisText, workflowId, workflowName)
   const summaryMmd = await exports.generateSummaryFlowChart(analysisText);
   const technicalMmd = await exports.generateTechnicalFlowChart(analysisText);
 
-  // Professional styling configuration
-  const styling = `
-    %%{init: {'theme': 'neutral', 'themeVariables': { 'primaryColor': '#00d4ff', 'primaryTextColor': '#333', 'primaryBorderColor': '#00d4ff', 'lineColor': '#00d4ff', 'secondaryColor': '#006699', 'tertiaryColor': '#f8f9fa' }}}%%
-  `;
-
-  const finalSummaryMmd = styling + summaryMmd;
-  const finalTechnicalMmd = styling + technicalMmd;
+  // Theme/htmlLabels/fontFamily are applied via src/lib/mermaid.config.json (htmlLabels: false for Sharp/PDF text)
+  const finalSummaryMmd = summaryMmd;
+  const finalTechnicalMmd = technicalMmd;
 
   // Use sanitized workflow name for folder as requested
   const safeName = (workflowName || workflowId || "workflow").replace(/[^a-z0-9]/gi, "_");
@@ -168,15 +162,27 @@ exports.renderAndSaveFlowcharts = async (analysisText, workflowId, workflowName)
   const technicalPath = path.join(baseDir, "technical_flowchart.svg");
 
   console.log(`[MermaidRenderer] Rendering flowcharts for workflow ${safeName}...`);
-  const summaryResult = await renderAndSaveMermaid(finalSummaryMmd, summaryPath, { theme: 'neutral', backgroundColor: '#f8f9fa' });
-  
+  const summaryResult = await renderAndSaveMermaid(finalSummaryMmd, summaryPath, {
+    theme: 'neutral',
+    backgroundColor: '#f8f9fa',
+    label: 'summary_flowchart',
+  });
+
   let technicalResult;
   try {
-    technicalResult = await renderAndSaveMermaid(finalTechnicalMmd, technicalPath, { theme: 'neutral', backgroundColor: '#f8f9fa' });
+    technicalResult = await renderAndSaveMermaid(finalTechnicalMmd, technicalPath, {
+      theme: 'neutral',
+      backgroundColor: '#f8f9fa',
+      label: 'technical_flowchart',
+    });
   } catch (err) {
     console.error("[MermaidRenderer] Technical flowchart failed, trying fallback...", err.message);
-    const technicalFallbackMmd = styling + createFallbackMermaid(analysisText, "technical");
-    technicalResult = await renderAndSaveMermaid(technicalFallbackMmd, technicalPath.replace('.svg', '-fallback.svg'), { theme: 'neutral', backgroundColor: '#f8f9fa' });
+    const technicalFallbackMmd = createFallbackMermaid(analysisText, "technical");
+    technicalResult = await renderAndSaveMermaid(technicalFallbackMmd, technicalPath.replace('.svg', '-fallback.svg'), {
+      theme: 'neutral',
+      backgroundColor: '#f8f9fa',
+      label: 'technical_flowchart_fallback',
+    });
   }
 
   // Return relative URLs for the frontend

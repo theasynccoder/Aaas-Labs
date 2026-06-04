@@ -11,7 +11,6 @@ import {
   ArrowLeft, Save, Plus, Trash, X, FileDown, Play, Sparkles, Radio,
   Shield, Activity, ChevronDown, FileText,
 } from "lucide-react";
-import { generateEnterpriseReport } from "@/lib/reportGenerator";
 import { useTheme } from "@/components/shared/ThemeProvider";
 import { Button } from "@/components/ui/button";
 import {
@@ -367,30 +366,37 @@ const WorkflowBuilderContent = () => {
   };
 
   const downloadLatestReport = async () => {
-    if (!workflow) { toast.error("Workflow not loaded"); return; }
-    const triggerNode = nodes.find((n) => n.type === "trigger");
-    const scanType = (triggerNode?.data?.dataSource as "Domain" | "GitHub") || "Domain";
-    const targetUrl = triggerNode?.data?.sourceUrl || "";
-    
-    const toastId = toast.loading("Generating enterprise report...", {
-      description: "Fetching security diagrams and assembling PDF..."
+    if (!workflow) {
+      toast.error("Workflow not loaded");
+      return;
+    }
+
+    const toastId = toast.loading("Downloading workflow report...", {
+      description: "Fetching the same PDF generated during the last workflow run.",
     });
 
     try {
-      await generateEnterpriseReport({
-        workflow,
-        nodes: nodes as WorkflowNodeType[],
-        scanType,
-        targetUrl,
-      });
-      toast.success("PDF report downloaded", { 
+      const { blob, fileName, reportId } = await workflowApi.downloadLatestReportPdf(workflow.id);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+
+      toast.success("PDF report downloaded", {
         id: toastId,
-        description: "Enterprise Security Assessment generated successfully." 
+        description: reportId
+          ? `Same server PDF as email attachment (Report ID: ${reportId}).`
+          : "Same server PDF as email attachment.",
       });
-    } catch (err: any) {
-      toast.error("Failed to generate report", { 
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Download failed";
+      toast.error("Failed to download report", {
         id: toastId,
-        description: err?.message 
+        description: message,
       });
     }
   };

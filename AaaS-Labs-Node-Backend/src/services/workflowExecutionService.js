@@ -7,12 +7,35 @@ const User = require("../models/User");
 const { fetchRepoContents } = require("./githubService");
 const analysisService = require("./analysisService");
 const flowChartService = require("./flowChartService");
-const { generateWorkflowPdfReport } = require("./reportService");
+const {
+  createFinding,
+  calculateRiskScoreBreakdown,
+  generateExecutiveSummary,
+} = require("./findingsService");
+const { performEvidenceBasedAnalysis } = require("./enhancedAnalysisService");
+const {
+  detectRateLimiting,
+  scanForSecrets,
+  scanForInjectionVulnerabilities,
+} = require("./staticAnalysisService");
+const { scanAllDependencies } = require("./vulnerabilityDatabase");
+const {
+  generateCompleteReport,
+  formatMinimalEmailBody,
+  verifyPdfExists,
+  logPdfAudit,
+  logPdfPathSuite,
+  applyReportPdfToWorkflow,
+  resolveStoredReportPdf,
+} = require("./reportBuilderService");
+const {
+  DJANGO_SCANNER_URL,
+  ensureScannerReachable,
+  axiosIpv4Config,
+} = require("./scannerHealthService");
 
-const DJANGO_SCANNER_URL =
-  process.env.DJANGO_SCANNER_URL || "http://localhost:8000/api/gobuster/scan/";
 const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL;
-const DOMAIN_SCAN_TIMEOUT_MS = Number(process.env.DOMAIN_SCAN_TIMEOUT_MS || "120000");
+const DOMAIN_SCAN_TIMEOUT_MS = Number(process.env.DOMAIN_SCAN_TIMEOUT_MS || "720000");
 const NODE_DISPATCH_TIMEOUT_MS = Number(process.env.NODE_DISPATCH_TIMEOUT_MS || "20000");
 const GITHUB_API_TIMEOUT_MS = Number(process.env.GITHUB_API_TIMEOUT_MS || "15000");
 const SLACK_API_TIMEOUT_MS = Number(process.env.SLACK_API_TIMEOUT_MS || "15000");
@@ -109,28 +132,16 @@ const verifySmtpConnection = async () => {
   }
 };
 
-const formatReportBody = (workflow, execution, scanPayload) => {
-  const summary =
-    typeof scanPayload === "string"
-      ? scanPayload
-      : JSON.stringify(scanPayload, null, 2);
-
-  return [
-    `Workflow: ${workflow.name}`,
-    `Workflow ID: ${workflow.id}`,
-    `Status: ${execution.status}`,
-    `Data source: ${execution.dataSource}`,
-    `Run type: ${execution.runType}`,
-    `Executed at: ${new Date(execution.executedAt).toISOString()}`,
-    "",
-    "Scan Summary:",
-    summary,
-  ].join("\n");
-};
-
-const sendEmailReport = async (workflow, execution, recipientEmail, scanPayload) => {
+const sendEmailReport = async (
+  workflow,
+  execution,
+  recipientEmail,
+  reportBundle,
+  includeAttachment = true
+) => {
   console.log(`[Email] 📧 Preparing email report for workflow "${workflow.name}"`);
   console.log(`[Email]    Recipient: ${recipientEmail}`);
+  console.log(`[Email]    Include PDF Attachment: ${includeAttachment}`);
 
   const transporter = createSmtpTransporter();
   if (!transporter) {
@@ -139,13 +150,45 @@ const sendEmailReport = async (workflow, execution, recipientEmail, scanPayload)
     );
   }
 
+  const { reportData, pdfMeta } = reportBundle;
   const from = process.env.SMTP_FROM || process.env.SMTP_USER;
   const mailOptions = {
     from,
     to: recipientEmail,
-    subject: `AaaS Workflow Report: ${workflow.name}`,
-    text: formatReportBody(workflow, execution, scanPayload),
+    subject: `AaaS Security Report: ${workflow.name} [${reportData.reportId}]`,
+    text: formatMinimalEmailBody({ workflow, reportData, pdfMeta }),
+    attachments: [],
   };
+
+  if (includeAttachment) {
+    const storedPath = resolveStoredReportPdf(workflow) || pdfMeta.absolutePath;
+    const emailPdfMeta = {
+      ...pdfMeta,
+      absolutePath: storedPath,
+    };
+
+    console.log(`[Email]    Attaching pre-generated PDF (single source of truth)...`);
+    const stats = verifyPdfExists(emailPdfMeta);
+    emailPdfMeta.fileSize = stats.size;
+
+    console.log(`[Report] Email PDF Path: ${storedPath}`);
+    logPdfAudit("Email PDF Path", emailPdfMeta);
+
+    mailOptions.attachments.push({
+      filename: emailPdfMeta.fileName,
+      path: storedPath,
+      contentType: "application/pdf",
+    });
+    console.log(`[Email]    PDF attached: ${emailPdfMeta.fileName} (${emailPdfMeta.fileSize} bytes)`);
+
+    logPdfPathSuite({
+      generated: pdfMeta.absolutePath,
+      email: storedPath,
+      download: storedPath,
+      preview: storedPath,
+      reportId: pdfMeta.reportId,
+    });
+  }
 
   console.log(`[Email]    From: ${from}`);
   console.log(`[Email]    Subject: ${mailOptions.subject}`);
@@ -293,9 +336,11 @@ const createDomainFallbackPayload = (workflow, triggerNode, reason) => {
 const runDomainWorkflow = async (workflow, triggerNode) => {
   const runNikto = hasNodeType(workflow, "nikto", "nkito");
   const runNmap = Boolean(getNodeByType(workflow, "nmap"));
-  const runSqlmap = Boolean(getNodeByType(workflow, "sqlmap"));
+  const sqlmapNode = getNodeByType(workflow, "sqlmap");
+  const runSqlmap = Boolean(sqlmapNode);
   const runWpscan = Boolean(getNodeByType(workflow, "wpscan"));
   const sourceUrl = triggerNode.data?.sourceUrl;
+  const sqlmapTargetUrl = sqlmapNode?.data?.config?.targetUrl || sourceUrl;
 
   if (!sourceUrl) {
     throw new Error("Trigger source URL is missing for Domain workflow");
@@ -307,24 +352,42 @@ const runDomainWorkflow = async (workflow, triggerNode) => {
     run_nmap: runNmap,
     run_sqlmap: runSqlmap,
     run_wpscan: runWpscan,
+    ...(runSqlmap && sqlmapTargetUrl ? { test_url: sqlmapTargetUrl } : {}),
   };
 
   console.log(`[workflow:${workflow.id}] starting domain scan with timeout ${DOMAIN_SCAN_TIMEOUT_MS}ms`, {
     url: sourceUrl,
+    scannerUrl: DJANGO_SCANNER_URL,
     run_nikto: runNikto,
     run_nmap: runNmap,
     run_sqlmap: runSqlmap,
     run_wpscan: runWpscan,
   });
 
+  await ensureScannerReachable(`[workflow:${workflow.id}]`);
+
   try {
     const response = await axios.post(DJANGO_SCANNER_URL, payload, {
       headers: { "Content-Type": "application/json" },
       timeout: DOMAIN_SCAN_TIMEOUT_MS,
+      ...axiosIpv4Config,
     });
 
     return response.data;
   } catch (error) {
+    const connectionLost =
+      error.code === "ECONNREFUSED" ||
+      error.code === "ENOTFOUND" ||
+      error.code === "EHOSTUNREACH";
+
+    if (connectionLost) {
+      console.error(`[workflow:${workflow.id}] Django scanner connection lost during scan:`, error.message);
+      throw new Error(
+        `Django scanner connection lost during scan (${DJANGO_SCANNER_URL}): ${error.message}. ` +
+          "Scanner reachable: NO — verify the Django service is still running."
+      );
+    }
+
     console.error(`[workflow:${workflow.id}] domain scanner failed, using fallback payload:`, error);
     const reason = error.response?.data?.error || error.message || "Domain scanner failed";
     return createDomainFallbackPayload(workflow, triggerNode, reason);
@@ -340,41 +403,133 @@ const runGithubWorkflow = async (workflow, triggerNode) => {
   const { owner, repo } = parseGithubRepoFromUrl(triggerNode.data?.sourceUrl || "");
   const files = await fetchRepoContents(owner, repo, "", user.accessToken);
 
-  let analysisText;
+  const codeFiles = files
+    .filter((f) => f.content && typeof f.content === "string")
+    .map((f) => ({ path: f.path, content: f.content }));
+
+  let analysis;
+  let findings = [];
+  let evidenceAnalysis = {};
+  let secrets = [];
+
+  // Static analysis + dependency scan (evidence-based, no AI)
+  const staticFindings = [
+    ...detectRateLimiting(codeFiles),
+    ...scanForInjectionVulnerabilities(codeFiles),
+    ...scanAllDependencies(codeFiles),
+  ].map((f) =>
+    createFinding({
+      title: f.title,
+      severity: f.severity || "MEDIUM",
+      cvssScore: f.cvssScore || 0,
+      confidenceScore: f.confidenceScore ?? 90,
+      description: f.description,
+      affectedFile: f.affectedFile,
+      lineNumber: f.lineNumber,
+      affectedEndpoint: f.affectedEndpoint || f.affectedEndpoints?.[0],
+      vulnerablePackage: f.vulnerablePackage,
+      currentVersion: f.currentVersion,
+      recommendedVersion: f.recommendedVersion,
+      cveIds: f.cveIds || [],
+      cweMappings: f.cweMappings || [],
+      owaspMappings: f.owaspMappings || [],
+      detectionSource: f.detectionSource || "Static Analysis",
+      technicalEvidence: f.technicalEvidence || [],
+      remediationSteps: f.remediationSteps || [],
+      impact: f.impact,
+      ruleId: f.category || "static-rule",
+    })
+  );
+
+  const staticSecrets = scanForSecrets(codeFiles).map((s) => ({
+    type: s.type,
+    name: s.name,
+    filePath: s.file,
+    lineNumber: s.line,
+    confidence: s.confidenceScore,
+    status: "Requires Manual Validation",
+    evidence: s.evidence,
+  }));
+
   try {
-    analysisText = await analysisService.getQueryAboutCode(
-      files,
-      "Perform a security-focused repository analysis. Highlight OWASP and SANS related findings."
+    evidenceAnalysis = await performEvidenceBasedAnalysis(codeFiles, `${owner}/${repo}`);
+
+    const aiFindings = (evidenceAnalysis.findings || []).map((f) =>
+      createFinding({
+        title: f.title,
+        severity: f.severity || "MEDIUM",
+        cvssScore: f.cvssScore || 0,
+        confidenceScore: f.confidenceScore || 75,
+        description: f.description,
+        affectedFile: f.affectedFile,
+        lineNumber: f.lineNumber,
+        affectedEndpoint: f.affectedEndpoint,
+        vulnerablePackage: f.relatedPackage,
+        currentVersion: f.currentVersion,
+        recommendedVersion: f.recommendedVersion,
+        cveIds: f.cveIds || [],
+        cweMappings: f.cweMapping || [],
+        owaspMappings: f.owaspMapping || [],
+        detectionSource:
+          f.detectionMethod === "AI Inference" ? "AI Inference" : f.detectionMethod || "Pattern Matching",
+        technicalEvidence: f.technicalEvidence || [],
+        remediationSteps: f.remediationSteps || [],
+        impact: f.impact,
+        interviewExplanation: f.interviewExplanation,
+        ruleId: f.category || "ai-analysis",
+      })
     );
+
+    findings = mergeFindings(staticFindings, aiFindings);
+    secrets = mergeSecrets(staticSecrets, evidenceAnalysis.secrets || []);
+
+    // Format for legacy compatibility
+    analysis = JSON.stringify({
+      summary: evidenceAnalysis.findings?.[0]?.description || "Security analysis completed",
+      key_features: evidenceAnalysis.architecture?.frameworksDetected || [],
+      potential_issues: findings.map(f => ({
+        title: f.title,
+        severity: f.severity,
+        finding_id: f.id,
+        description: f.description,
+        remediation: f.remediationSteps?.[0] || 'Review documentation',
+      })),
+      best_practices: evidenceAnalysis.codebaseMetrics?.detectedLanguages || [],
+    });
   } catch (error) {
-    analysisText = JSON.stringify(
-      {
-        summary:
-          "Analysis service is temporarily unavailable due to model load. Static fallback report generated.",
-        key_features: [
-          "Repository content fetched successfully",
-          "Workflow execution continued with fallback mode",
-        ],
-        potential_issues: [
-          "AI vulnerability analysis could not complete in this run",
-          "Retry workflow execution for full OWASP/SANS insights",
-        ],
-        best_practices: [
-          "Retry scan after a short delay",
-          "Keep fallback reporting enabled for reliability",
-        ],
-      },
-      null,
-      2
-    );
+    console.error("Enhanced analysis failed, using static analysis only:", error.message);
+    findings = staticFindings;
+    secrets = staticSecrets;
+
+    // Fallback to legacy analysis
+    try {
+      const analysisText = await analysisService.getQueryAboutCode(
+        files,
+        "Perform a security-focused repository analysis. Highlight OWASP and SANS related findings."
+      );
+      analysis = analysisText;
+    } catch (fallbackError) {
+      analysis = JSON.stringify(
+        {
+          summary: "Analysis service temporarily unavailable. Fallback report generated.",
+          key_features: ["Repository content fetched successfully"],
+          potential_issues: ["AI vulnerability analysis could not complete"],
+          best_practices: ["Retry workflow execution for full analysis"],
+        },
+        null,
+        2
+      );
+    }
   }
 
   let flowcharts = {};
   if (getNodeByType(workflow, "flow-chart")) {
     try {
       console.log(`[workflow:${workflow.id}] Generating dual flowcharts...`);
+      const analysisForFlowchart =
+        typeof analysis === "string" ? analysis : JSON.stringify(analysis, null, 2);
       flowcharts = await flowChartService.renderAndSaveFlowcharts(
-        typeof analysisText === "string" ? analysisText : JSON.stringify(analysisText, null, 2),
+        analysisForFlowchart,
         workflow.id,
         workflow.name
       );
@@ -389,30 +544,87 @@ const runGithubWorkflow = async (workflow, triggerNode) => {
     }
   }
 
+  const dependencyCount =
+    evidenceAnalysis.codebaseMetrics?.estimatedDependencies ||
+    staticFindings.filter((f) => f.vulnerablePackage).length;
+
+  const riskBreakdown = calculateRiskScoreBreakdown(findings, {
+    exposureLevel: "internet-exposed",
+  });
+
   return {
     repository: `${owner}/${repo}`,
     filesAnalyzed: files.length,
-    analysis: analysisText,
+    analysis,
     flowchart: flowcharts.flowchart || flowcharts.summaryMmd || null,
     summaryFlowchart: flowcharts.summaryPng || flowcharts.summary || null,
     technicalFlowchart: flowcharts.technicalPng || flowcharts.technical || null,
+    summaryMmd: flowcharts.summaryMmd || null,
+    technicalMmd: flowcharts.technicalMmd || null,
+    findings,
+    architecture: evidenceAnalysis.architecture || undefined,
+    secrets,
+    dependencyCount,
+    exposureLevel: "internet-exposed",
+    riskScore: riskBreakdown.finalScore,
+    riskLevel: riskBreakdown.classification,
+    executiveSummary:
+      findings.length > 0
+        ? generateExecutiveSummary({
+            totalFilesScanned: files.length,
+            totalDependenciesScanned: dependencyCount,
+            totalEndpointsDiscovered: findings.filter((f) => f.affectedEndpoint).length,
+            findings,
+            scanContext: { exposureLevel: "internet-exposed" },
+          })
+        : undefined,
   };
+};
+
+const mergeFindings = (staticList, aiList) => {
+  const seen = new Set();
+  const merged = [];
+  [...staticList, ...aiList].forEach((f) => {
+    const key = `${f.title}|${f.affectedFile}|${f.lineNumber}|${f.vulnerablePackage}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(f);
+    }
+  });
+  return merged;
+};
+
+const mergeSecrets = (staticList, aiList) => {
+  const seen = new Set();
+  const merged = [];
+  [...staticList, ...aiList].forEach((s) => {
+    const key = `${s.type}|${s.filePath}|${s.lineNumber}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(s);
+    }
+  });
+  return merged;
 };
 
 
 
-const dispatchReportNodes = async (workflow, execution, scanPayload) => {
+const dispatchReportNodes = async (workflow, execution, reportBundle) => {
   const results = [];
 
   for (const node of workflow.nodes || []) {
     try {
       if (node.type === "email") {
         const recipient = node.data?.config?.recipientEmail;
+        const reportAttachment = node.data?.config?.reportAttachment !== false; // Default to true
         if (!recipient) {
           throw new Error("Email node has no recipient configured");
         }
+        if (reportAttachment && !reportBundle?.pdfMeta) {
+          throw new Error("PDF report not available — cannot send email without attachment");
+        }
         await withTimeout(
-          () => sendEmailReport(workflow, execution, recipient, scanPayload),
+          () => sendEmailReport(workflow, execution, recipient, reportBundle, reportAttachment),
           NODE_DISPATCH_TIMEOUT_MS,
           "Email report dispatch"
         );
@@ -423,7 +635,7 @@ const dispatchReportNodes = async (workflow, execution, scanPayload) => {
       if (node.type === "slack") {
         const channel = node.data?.config?.channelName || "";
         await withTimeout(
-          () => sendSlackReport(workflow, execution, channel, scanPayload),
+          () => sendSlackReport(workflow, execution, channel, reportBundle?.reportData || reportBundle),
           NODE_DISPATCH_TIMEOUT_MS,
           "Slack report dispatch"
         );
@@ -446,7 +658,7 @@ const dispatchReportNodes = async (workflow, execution, scanPayload) => {
               workflow.ownerUsername,
               repo,
               user?.accessToken,
-              scanPayload
+              reportBundle?.reportData || reportBundle
             ),
           NODE_DISPATCH_TIMEOUT_MS,
           "GitHub issue dispatch"
@@ -560,44 +772,57 @@ const executeWorkflow = async (workflowId, runType = "manual") => {
     console.log(`[Workflow]    Has summary flowchart: ${!!scanPayload?.summaryFlowchart}`);
     console.log(`[Workflow]    Has technical flowchart: ${!!scanPayload?.technicalFlowchart}`);
 
-    // ── Step 2: Generate PDF ──────────────────────────────────────────────
-    console.log(`\n[Workflow] ── STEP 2: Generating PDF report ──`);
+    // ── Step 2: Build report + generate PDF once (single source of truth) ──
+    console.log(`\n[Workflow] ── STEP 2: ReportBuilder — unified PDF generation ──`);
     const pdfStart = Date.now();
 
-    reportMeta = await generateWorkflowPdfReport({
+    const reportBundle = await generateCompleteReport({
       workflow,
       execution,
       scanPayload,
     });
+    reportMeta = reportBundle.pdfMeta;
 
     console.log(`[Workflow] ✅ PDF generated in ${Date.now() - pdfStart}ms`);
     console.log(`[Workflow]    File: ${reportMeta.fileName}`);
     console.log(`[Workflow]    Path: ${reportMeta.relativePath}`);
+    console.log(`[Workflow]    Size: ${reportMeta.fileSize} bytes`);
+    console.log(`[Workflow]    Report ID: ${reportMeta.reportId}`);
+    console.log(`[Report] Generated PDF Path: ${reportMeta.absolutePath}`);
 
-    // ── Step 3: Dispatch reports ──────────────────────────────────────────
+    // ── Persist PDF path BEFORE email/download (single canonical file) ─────
+    workflow.lastRunAt = new Date();
+    workflow.lastRunStatus = "success";
+    workflow.lastRunMessage = "Workflow executed successfully";
+    workflow.lastRunPayload = scanPayload;
+    const canonicalPdfPath = applyReportPdfToWorkflow(
+      workflow,
+      reportMeta,
+      reportBundle.reportData
+    );
+    workflow.nextRunAt = computeNextRunAt(triggerNode.data?.frequency || "1 day");
+    await workflow.save();
+
+    console.log(`[Report] Stored PDF Path: ${canonicalPdfPath}`);
+    logPdfPathSuite({
+      generated: reportMeta.absolutePath,
+      email: canonicalPdfPath,
+      download: canonicalPdfPath,
+      preview: canonicalPdfPath,
+      reportId: reportMeta.reportId,
+    });
+
+    // ── Step 3: Dispatch reports (email uses stored PDF file only) ────────
     console.log(`\n[Workflow] ── STEP 3: Dispatching reports to terminal nodes ──`);
     const dispatchStart = Date.now();
 
-    const reportDispatch = await dispatchReportNodes(
-      workflow,
-      execution,
-      scanPayload
-    );
+    const reportDispatch = await dispatchReportNodes(workflow, execution, reportBundle);
 
     console.log(`[Workflow] ✅ Dispatch completed in ${Date.now() - dispatchStart}ms`);
     reportDispatch.forEach((r) => {
       const icon = r.status === "sent" ? "✅" : "❌";
       console.log(`[Workflow]    ${icon} ${r.nodeType}: ${r.status}${r.target ? " → " + r.target : ""}${r.error ? " — ERROR: " + r.error : ""}`);
     });
-
-    // ── Save success ──────────────────────────────────────────────────────
-    workflow.lastRunAt = new Date();
-    workflow.lastRunStatus = "success";
-    workflow.lastRunMessage = "Workflow executed successfully";
-    workflow.lastRunPayload = scanPayload;
-    workflow.lastReportPdfPath = reportMeta.relativePath;
-    workflow.nextRunAt = computeNextRunAt(triggerNode.data?.frequency || "1 day");
-    await workflow.save();
 
     const totalTime = Date.now() - startTime;
     console.log(`\n${'='.repeat(70)}`);
@@ -607,6 +832,7 @@ const executeWorkflow = async (workflowId, runType = "manual") => {
     return {
       ...execution,
       scanPayload,
+      reportData: reportBundle.reportData,
       report: reportMeta,
       reportDispatch,
     };

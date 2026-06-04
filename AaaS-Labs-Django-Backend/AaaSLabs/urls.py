@@ -16,9 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from Gobuster.views import health_check
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('api/nmap/', include('ZeroVuln.urls')),
-    path('api/gobuster/', include('Gobuster.urls')),
+    path("", health_check, name="health_check"),
+    path("admin/", admin.site.urls),
+    path("api/nmap/", include("ZeroVuln.urls")),
+    path("api/gobuster/", include("Gobuster.urls")),
 ]

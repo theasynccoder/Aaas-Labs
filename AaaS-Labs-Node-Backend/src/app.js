@@ -35,6 +35,7 @@ const connectMongo = async () => {
   try {
     await mongoose.connect(PRIMARY_MONGO_URI, { serverSelectionTimeoutMS: 10000 });
     console.log("MongoDB Connected (primary URI)");
+    console.log(process.env.GEMINI_API_KEY?.slice(0, 10));
     await initializeWorkflowScheduler();
     return;
   } catch (primaryError) {
